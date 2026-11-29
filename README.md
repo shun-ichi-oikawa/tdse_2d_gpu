@@ -2,7 +2,7 @@
 
 A 2D Time-Dependent Schrödinger Equation (TDSE) GPU solver for charged-particle cyclotron motion under arbitrary electromagnetic perturbations.
 
-This repository provides the CUDA/C/Fortran source code accompanying the research paper:
+This repository provides the CUDA/C source code accompanying the research paper:
 > **S. Oikawa**, *"Generalization of Quantum-Mechanical Equation Structures for Cyclotron Motion under Arbitrary Perturbations"* (submitted).
 
 ---
@@ -18,7 +18,7 @@ This repository provides the CUDA/C/Fortran source code accompanying the researc
 * **Boundary Conditions**: Inhomogeneous fixed Dirichlet boundary conditions. At $\tau = 0$, the interior domain is initialized with a standard Gaussian wave packet, while the boundary values are determined via a natural boundary condition ($\partial^2 \psi / \partial n^2 = 0$, implemented as linear extrapolation $\psi_0 = 2\psi_1 - \psi_2$ from the two adjacent interior grid points) and held fixed for $\tau > 0$.
 * **Gauge & Perturbation Flexibility**:
   * Vector potential formulated in the Landau gauge $\mathbf{A} = (-B_z y, 0, 0)$ (with optional magnetic field gradient parameter `LB_INV`).
-  * Supports weak uniform electric fields (default), polynomial/sinusoidal electric fields, and arbitrary spatial distributions of point/Gaussian field charges evaluated via Double Exponential numerical integration (`DEHINT.for`).
+  * Supports weak uniform electric fields (default) and polynomial/sinusoidal electric fields.
 * **Checkpointing & Restart**: Periodically saves the full complex wave function (`*.bin`) and initial reference energy (`EN0.bin`) in binary format for seamless checkpoint/restart or interruption handling.
 
 ---
@@ -39,7 +39,6 @@ tdse_2d_gpu/          <-- Root of the GitHub repository (corresponds to the work
 ├── func.cu
 ├── timer.c
 ├── restart.c
-├── DEHINT.for
 ├── cudacomplex.h
 ├── LICENSE
 ├── README.md
@@ -54,8 +53,7 @@ tdse_2d_gpu/          <-- Root of the GitHub repository (corresponds to the work
     ├── toEPS_multi3.plt
     ├── bb8.plt
     ├── bb8_initial.plt
-    ├── bb8_j.plt
-    └── potential.plt
+    └── bb8_j.plt
 ```
 
 ---
@@ -64,14 +62,14 @@ tdse_2d_gpu/          <-- Root of the GitHub repository (corresponds to the work
 
 * **GPU**: NVIDIA GPU with Compute Capability `sm_61` or higher (tested on RTX 3070 `sm_86`; preconfigured for `sm_61`, `sm_70` [Volta/TITAN V], `sm_75`, and `sm_86`).
 * **CUDA Toolkit**: CUDA 11.x or compatible (`nvcc`, `cudart`, `cublas`).
-* **Compilers**: `gcc` / `g++` and `gfortran`.
+* **Compilers**: `gcc` / `g++`.
 * **Visualization (Optional)**: `gnuplot` (for scripts in `PLT/`).
 
 ---
 
 ## Building the Executables
 
-The unified `Makefile` compiles three distinct binaries in a single command without directory conflicts:
+The unified `Makefile` compiles the main solver binaries (along with optional Debye-shielding test targets sch_sd and sch_dd) in a single command:
 
 ```bash
 make all
@@ -80,7 +78,6 @@ make all
 | Binary | Compiler Macro | Physics Configuration | Output File | Density Dir | Checkpoint Dir |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`sch`** | *(none)* | General electrostatic/magnetic perturbation (default: weak uniform $E_y$) | `000.dat` | `OUT/` | `SAVE/` |
-| **`sch_fp`** | `-DFieldParticle` | Uniform magnetic field + arbitrary Gaussian field charges (`DEHINT.for`) | `000.dat` | `OUT/` | `SAVE/` |
 | **`sch_ufm`** | `-D_UFM_` | Unperturbed uniform magnetic field reference baseline | `000.ufm` | `out/` | `save/` |
 
 To clean compiled binaries and object files:
@@ -100,14 +97,13 @@ make clean
    ```bash
    ./sch        # General perturbation run
    ./sch_ufm    # Unperturbed uniform magnetic field reference run
-   ./sch_fp     # Field-particle perturbation run
    ```
-   *(Note: Both `sch` and `sch_fp` write to `000.dat`, `OUT/`, and `SAVE/`, whereas `sch_ufm` writes to `000.ufm`, `out/`, and `save/`. Therefore, `sch_ufm` can be executed concurrently with either `sch` or `sch_fp` without file collisions, while `sch` and `sch_fp` should not be run simultaneously in the same directory.)*
+   *(Note: `sch` writes to `000.dat`, `OUT/`, and `SAVE/`, whereas `sch_ufm` writes to `000.ufm`, `out/`, and `save/`. Therefore, `sch_ufm` can be executed concurrently with `sch` without file collisions.)*
 
 3. **Graceful Interruption**:
-   To stop a running job cleanly after the next density output step (`N_rec_rho`), create an empty file named `interruption` inside `SAVE/` (for `sch` and `sch_fp`) or `save/` (for `sch_ufm`):
+   To stop a running job cleanly after the next density output step (`N_rec_rho`), create an empty file named `interruption` inside `SAVE/` (for `sch`) or `save/` (for `sch_ufm`):
    ```bash
-   touch SAVE/interruption   # For sch / sch_fp
+   touch SAVE/interruption   # For sch
    touch save/interruption   # For sch_ufm
    ```
 
@@ -131,12 +127,13 @@ In `sch.inp`, variables ending with an underscore (`_`) denote reference physica
 ### 2. Reproducing Specific Cases from the Paper
 * **Dimensionless Planck Constant $\hbar^{\ast} \approx 0.362$:** Set `h_bar_ = 0.6324e-34` (with `v0_ = 10`, `Bz_ = 10`, `mp_ = 1.67262192e-27`, `e_ = 1.60217663e-19`) in `sch.inp`.
 * **Quadratic Electric Field Perturbation ($E_y \propto y^2$)**:
-  In `potential.cu` (lines 63–64), replace the linear potential energy with the cubic potential energy:
+  In the default `#else` branch of `PotEne` in `potential.cu`, replace the linear potential energy with the cubic potential energy:
   ```c
   REAL y2 = y * y;
   return - q * Ey * y * y2 / 3 * LE4_INV;
   ```
-- **Sinusoidal Electric Field Perturbation ($E_S(k_E y) = E \cos(k_E y)$ with $E = E_y$)**: In `potential.cu` (around lines 77–80), enable the corresponding sinusoidal potential energy $-q \int E_S(k_E y)\,dy$ (with `Ey = 1e-4`, wavenumbers `k_E` from `0.5` to `10.0`, and the standard CODATA reduced Planck constant `h_bar_ = 1.05457182e-34` in `sch.inp`, which corresponds to $\hbar^* \approx 0.60394$):
+- **Sinusoidal Electric Field Perturbation ($E_S(k_E y) = E \cos(k_E y)$ with $E = E_y$)**: In the default `#else` branch of `PotEne` in `potential.cu`, enable the corresponding sinusoidal potential energy $-q \int E_S(k_E y)\,dy$ (with `Ey = 1e-4`, wavenumbers `k_E` from `0.5` to `10.0`, and the standard CODATA reduced Planck constant `h_bar_ = 1.05457182e-34` in `sch.inp`, which corresponds to $\hbar^* \approx 0.60394$):
+
   ```cuda
   return - q * Ey / k_E * sin(k_E * y);
   ```
@@ -176,8 +173,9 @@ All scripts inside `PLT/` are designed to be executed from within the `PLT/` dir
 * `multi3.plt` / `multi3_ufm.plt`: $2 \times 2$ multi-panel real-time monitoring plots for `000.dat` and `000.ufm`.
 * `multi3_rev.plt`: $2 \times 3$ multi-panel dimensionless diagnostic plot.
 * `toEPS_multi3.plt`: Publication-quality EPS figure generator.
-* `bb8.plt`, `bb8_initial.plt`, `bb8_j.plt`: Wave-packet probability density and current visualizations.
-* `potential.plt`: Generates animated GIF (`real8.gif`) of wave-packet motion over the potential landscape.
+* `bb8.plt`: Generates an animated GIF (`real8.gif`) of the 2D probability density evolution $\lvert \psi(x, y, \tau) \rvert^2$ (column 3 of `../OUT/*.rho`), automatically reading `N_step` and `N_rec_rho` from `../sch.inp`.
+* `bb8_initial.plt`: Plots only the initial wave packet (`../OUT/00000000.rho`) to preview color scales and axis ranges.
+* `bb8_j.plt`: Generates an animated GIF (`real8_j.gif`) of the 2D probability current density evolution (column 5 of `../OUT/*.rho`), automatically reading `N_step` and `N_rec_rho` from `../sch.inp`.
 
 ---
 
