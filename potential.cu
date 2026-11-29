@@ -17,41 +17,7 @@ __device__ __host__ void qA ( REAL x, REAL y, REAL Bz, REAL q, REAL* qAx, REAL* 
 }
 
 
-#ifdef FieldParticle
-extern "C"
-{	void  hiab_();
-	void  dehint_(REAL *, REAL *, REAL *, REAL *);
-}
-
-void PotEne
-	(	REAL *u, const REAL *x, const REAL *y,
-		const REAL q, const REAL sgm, const REAL Eps0, const int Nx2, const int Ny2
-	)
-{	const int  nf = 1;	// number of field particles
-	REAL xf[nf], yf[nf], qf[nf];
-	REAL zero = 0;		// lower bound of integration (integration interval is [a,b]=[0, infinity])
-	REAL EPS  = 1e-12;	// absolute error tolerance
-	REAL V;
-
-	xf[0] = 0; yf[0] = 0; qf[0] = 3e-5;
-	hiab_();
-	for(		int iy = 0; iy < Ny2; iy++) { REAL y_ij = y[iy];
-		for(	int ix = 0; ix < Nx2; ix++) { REAL x_ij = x[ix];
-			int II = ix + Nx2 * iy;
-			REAL phi_ij = 0;
-			for( int f = 0; f < nf; f++)
-			{	REAL R = sqrt( Square( x_ij - xf[f] ) + Square( y_ij - yf[f] ) );
-				REAL eta = R / sgm;
-				dehint_ ( &eta, &zero, &EPS, &V );
-				phi_ij += qf[f] * V;
-			}
-			phi_ij =     phi_ij / ( Square( pi ) * Eps0 * sgm );
-			u[II]  = q * phi_ij;
-		}
-	}
-}
-
-#elif defined(StaticDebye)
+#ifdef StaticDebye
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
