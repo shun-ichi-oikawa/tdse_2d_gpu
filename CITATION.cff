@@ -1,11 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
+title: "2D Time-Dependent Schrodinger Equation GPU Solver (tdse_2d_gpu)"
+version: "v1.0.2"
+license: "GPL-3.0-or-later"
 authors:
   - family-names: "Oikawa"
     given-names: "Shun-ichi"
+    affiliation: "Faculty of Engineering, Hokkaido University"
     orcid: "https://orcid.org"
-title: "2D Time-Dependent Schrodinger Equation GPU Solver (tdse_2d_gpu)"
-version: "v1.0.1"
-date-released: 2026-11-29
-license: "GPL-3.0"
-repository-code: "https://github.com"
