@@ -42,7 +42,7 @@ set y2tics
 set key below
 set ytics nomirror
 #set xlabel 'time'
-set ylabel 'Error in energy & particle'
+set ylabel 'Error in energy \& particle'
 set y2label 'Error in P_x'
 plot [:] '../000.ufm' ev EV us ($1/2/pi):13 wi li                ti 'Error in energy' , \
          '../000.ufm' ev EV us ($1/2/pi):14 wi do lt 4 axes x1y2 ti 'P_x (right y-axis)',\
