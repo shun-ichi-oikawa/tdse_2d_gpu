@@ -108,6 +108,19 @@ make clean
    ```
 
 ---
+## Simulation Visualization (50 Cyclotron Periods)
+
+The figures below illustrate the long-term 2D time-dependent Schrödinger equation (TDSE) evolution of a wave packet undergoing cyclotron motion under a sinusoidal electrostatic perturbation $E_S(k_E y) = E \cos(k_E y)$ over 50 cyclotron periods ($T_c = 2\pi/\omega_c$).
+
+### Time Evolution Animation (`tdse_50cycles_digest.gif`)
+![TDSE 50-Cycle Evolution](tdse_50cycles_digest.gif)
+
+*Animated digest showing the probability density $|\psi(x, y, t)|^2$ dynamics across 50 cyclotron periods.*
+
+### High-Resolution Multi-Panel Comparison (`fig_50cycles_digest_zoom.png`)
+![TDSE 50-Cycle Digest Zoom](fig_50cycles_digest_zoom.png)
+
+*2×2 zoomed snapshot comparison highlighting phase-space mixing, wave-packet dispersion, and spatial structure formation at representative cyclotron periods.*
 
 ## Configuration & Reproducing Paper Results
 
