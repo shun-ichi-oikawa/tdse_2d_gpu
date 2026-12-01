@@ -49,7 +49,7 @@ __global__ void PHI ( CMPLX *psi, CMPLX *phi, int N_field )
 		FDM ( II, psi, hx_d, hy_d, Nx2_d, &dpsi_dx, &dpsi_dy, &d2psi_dx2, &d2psi_dy2 );
 
 		#ifdef CUDACOMPLEX_H
-			BETA_ij   =  beta_d * ( d2psi_dx2 * d2psi_dy2 );
+			BETA_ij   =  beta_d * ( d2psi_dx2 + d2psi_dy2 );
 			GAMMA_ij  = gamma_d * ( qAx * dpsi_dx + qAy * dpsi_dy );
 			ZETA_ij   =  zeta_d * ( Square( qAx ) + Square( qAy ) ) * psi[II];
 			#if defined(FieldParticle) || defined(StaticDebye) || defined(DynamicDebye)
