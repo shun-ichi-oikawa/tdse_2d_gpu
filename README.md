@@ -133,7 +133,7 @@ In `sch.inp`, variables ending with an underscore (`_`) denote reference physica
 * `hx = 2e-02`, `hy = 2e-02`: Spatial grid spacing.
 * `Lx = 16`, `Ly = 16`: Half-width of the spatial domain ($-16 \le x, y \le 16$).
 * `omg = 1.01`: SOR relaxation factor.
-* `v0x = 0`, `v0y = 1`, `x0 = -1`, `y0 = 0`: Initial classical guiding-center/velocity parameters.
+* `v0x = 0`, `v0y = 1`, `x0 = -1`, `y0 = 0`: Initial classical velocity and postion.
 * `Bz = 1`, `m = 1`, `q = 1`: Dimensionless magnetic field, particle mass, and charge.
 * `v0_ = 10` [m/s], `Bz_ = 10` [T], `mp_ = 1.67262192e-27` [kg], `e_ = 1.60217663e-19` [C], `h_bar_ = 1.05457182e-34` [J·s]: Reference SI scales.
 
