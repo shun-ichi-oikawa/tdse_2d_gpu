@@ -208,9 +208,10 @@ This work builds upon a series of studies on quantum-classical correspondence an
 
 ---
 
-## Author, Citation & License
+## Author & Citation
 * **Author**: Shun-ichi Oikawa (及川 俊一), Invited Teacher, Faculty of Engineering, Hokkaido University, Sapporo 060-8628, Japan
-* **ORCID**: [0009-0001-5603-2787](https://orcid.org)
 * **Contact**: oikawa@qe.eng.hokudai.ac.jp
-* **Zenodo Archive**: [DOI 10.5281/zenodo.24416581](https://doi.org)
-* **License**: GNU General Public License v3.0 (GPL-3.0)
+* **ORCID**: [0009-0001-5603-2787](https://orcid.org)
+* **DOI (Latest)**: [10.5281/zenodo.24644671](https://doi.org) | **DOI (All versions)**: [10.5281/zenodo.24416580](https://doi.org)
+
+If you use this code in your research, please cite the repository via the Zenodo DOI above and our related paper.
