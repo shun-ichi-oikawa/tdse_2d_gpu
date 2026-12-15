@@ -3,7 +3,7 @@ message: "If you use this software, please cite it as below."
 authors:
   - family-names: "Oikawa"
     given-names: "Shun-ichi"
-    orcid: "https://orcid.org"
+    orcid: "https://orcid.org/0009-0001-5603-2787"
     affiliation: "Faculty of Engineering, Hokkaido University"
     email: "oikawa@qe.eng.hokudai.ac.jp"
 title: "tdse_2d_gpu: A 2D Time-Dependent Schrödinger Equation (TDSE) GPU Solver"
