@@ -8,6 +8,6 @@ authors:
     email: "oikawa@qe.eng.hokudai.ac.jp"
 title: "tdse_2d_gpu: A 2D Time-Dependent Schrödinger Equation (TDSE) GPU Solver"
 version: "v1.0.3"
-doi: "10.5281/zenodo.24416581"
+doi: "10.5281/zenodo.24416580"
 date-released: 2026-12-15
 license: "GPL-3.0"
