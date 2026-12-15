@@ -39,7 +39,6 @@ tdse_2d_gpu/          <-- Root of the GitHub repository (corresponds to the work
 ├── func.cu
 ├── timer.c
 ├── restart.c
-├── cudacomplex.h
 ├── LICENSE
 ├── README.md
 ├── OUT/              <-- Created automatically at runtime (or tracked via `.gitkeep`)
