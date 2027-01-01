@@ -52,6 +52,8 @@
 	#define	cuConj			cuConjf
 	#define	cuCreal			cuCrealf
 	#define	cuCimag			cuCimagf
+	#undef  cublasDasum
+    #undef  cublasDznrm2
 	#define	cublasDasum	cublasSasum
 	#define	cublasDznrm2	cublasScnrm2
 #endif
