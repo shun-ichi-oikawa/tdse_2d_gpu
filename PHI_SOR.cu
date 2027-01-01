@@ -190,7 +190,7 @@ __global__ void sor0 ( CMPLX *psi, CMPLX *phi, REAL *res, int N_field )
 				#endif
 				ResC = phi[II] - psi[II] + BETA_ij + GAMMA_ij - ZETA_ij - XI_ij ;
 				psi[II] = psi[II] + omg_d / ALPHA_ij * ResC;
-				res[II] = Square( ResC.real() );
+				res[II] = Square( ResC.real() ) + Square( ResC.imag() );
 			#else
 				BETA_ij  = cuCmul(  beta_s, cuCadd( d2psi_dx2, d2psi_dy2 ) );
 				GAMMA_ij = cuCmul( gamma_s, cuCadd( cuCmul( mkCMPLX( qAx, 0 ), dpsi_dx ), cuCmul( mkCMPLX( qAy, 0 ), dpsi_dy ) ) );
